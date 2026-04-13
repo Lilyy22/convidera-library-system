@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('rentals', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained('users')->onDelete('restrict');
+            $table->foreignId('user_id')->constrained('users')->onDelete('restrict');
             $table->foreignUuid('book_id')->constrained('books')->onDelete('restrict');
 
             $table->date('rent_date')->default(DB::raw('CURRENT_DATE'));
@@ -25,8 +25,9 @@ return new class extends Migration
             $table->integer('extensions_count')
                   ->default(0)
                   ->check("extensions_count >= 0");
-            $table->foreignUuid('created_by')->constrained('users')->onDelete('restrict');
-            $table->foreignUuid('updated_by')->constrained('users')->onDelete('restrict');
+
+            $table->foreignId('created_by')->constrained('users')->onDelete('restrict');
+            $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('restrict');
             $table->timestamps();
         });
 

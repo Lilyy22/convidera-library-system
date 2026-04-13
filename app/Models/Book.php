@@ -24,6 +24,7 @@ class Book extends Model
         'genre',   
         'total_copies',
         'available_copies',
+        'created_by'
     ];
 
     protected $casts = [

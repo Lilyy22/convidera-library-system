@@ -13,7 +13,7 @@ class StoreBookRequest extends FormRequest
     public function authorize(): bool
     {
         // make sure the user is auth and has a staff role
-        return true;
+        return $this->user()->hasRole('staff') === true;
     }
 
     /**
@@ -32,6 +32,7 @@ class StoreBookRequest extends FormRequest
             'publication_year' => 'required|integer|min:1000|max:'.date('Y'),
             'genre' => 'required|string|max:255',
             'total_copies' => 'required|integer|min:0',
+            'created_by'=> 'prohibited'
         ];
     }
 }

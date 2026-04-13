@@ -17,9 +17,10 @@ class BookController extends Controller
 
     public function store(StoreBookRequest $request)
     {
-        Log::info('I failed here...');
         $data = $request->validated();
+        $data['created_by'] = $request->user()->id;
         $book = $this->bookService->create($data);
+
         return new BookResource($book);
     }
 }

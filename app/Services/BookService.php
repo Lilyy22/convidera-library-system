@@ -10,7 +10,7 @@ class BookService implements BookServiceInterface
 {
     public function create(array $data): Book
     {
-        Log::info('I failed here');
+        
         return Book::create($data);
     }
 }

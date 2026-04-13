@@ -26,8 +26,9 @@ return new class extends Migration
             $table->integer('available_copies')
                 ->default(1)
                 ->check("available_copies >= 0 AND available_copies <= total_copies");
-            $table->foreignUuid('created_by')->constrained('users')->onDelete('restrict');
-            $table->foreignUuid('updated_by')->constrained('users')->onDelete('restrict');
+
+            $table->foreignId('created_by')->constrained('users')->onDelete('restrict');
+            $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('restrict');
             $table->timestamps();
         });
     }
