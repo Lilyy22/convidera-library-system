@@ -22,10 +22,12 @@ return new class extends Migration
             $table->string('genre');
             $table->integer('total_copies')
                 ->default(1)
-                ->check("total_copies >= 1");
+                ->check("total_copies >= 0");
             $table->integer('available_copies')
                 ->default(1)
-                ->check("available_copies >= 1 AND available_copies <= total_copies");
+                ->check("available_copies >= 0 AND available_copies <= total_copies");
+            $table->foreignUuid('created_by')->constrained('users')->onDelete('restrict');
+            $table->foreignUuid('updated_by')->constrained('users')->onDelete('restrict');
             $table->timestamps();
         });
     }

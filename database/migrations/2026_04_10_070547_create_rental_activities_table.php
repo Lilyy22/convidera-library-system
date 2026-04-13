@@ -20,10 +20,9 @@ return new class extends Migration
                   ->default('active')
                   ->check("event_type IN ('active', 'extended', 'returned', 'overdue')");
             $table->date('event_date')->default(DB::raw('CURRENT_DATE'));
-            $table->text('notes');
-            $table->foreignUuid('performed_by')
-                  ->constrained('users')
-                  ->onDelete('set null');
+            $table->text('notes')->nullable();
+            $table->foreignUuid('created_by')->constrained('users')->onDelete('restrict');
+            $table->foreignUuid('updated_by')->constrained('users')->onDelete('restrict');
             $table->timestamps();
         });
     }

@@ -25,9 +25,8 @@ return new class extends Migration
             $table->integer('extensions_count')
                   ->default(0)
                   ->check("extensions_count >= 0");
-            $table->decimal('late_fee', 10, 2)
-                  ->default(0.00)
-                  ->check("late_fee >= 0");
+            $table->foreignUuid('created_by')->constrained('users')->onDelete('restrict');
+            $table->foreignUuid('updated_by')->constrained('users')->onDelete('restrict');
             $table->timestamps();
         });
 
