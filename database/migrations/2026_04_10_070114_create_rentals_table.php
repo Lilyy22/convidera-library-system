@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('rentals', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('restrict');
-            $table->foreignUuid('book_id')->constrained('books')->onDelete('restrict');
+            $table->foreignId('book_id')->constrained('books')->onDelete('restrict');
 
             $table->date('rent_date')->default(DB::raw('CURRENT_DATE'));
             $table->date('due_date');

@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('rental_activities', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('rental_id')
+            $table->id();
+            $table->foreignId('rental_id')
                   ->constrained('rentals')
                   ->onDelete('cascade');
             $table->string('event_type')
