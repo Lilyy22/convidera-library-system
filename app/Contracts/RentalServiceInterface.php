@@ -10,6 +10,7 @@ interface RentalServiceInterface
 {
     public function listForUser(User $user, int $perPage = 15): LengthAwarePaginator;
     public function listOwnedByUser(User $user, int $perPage = 15): LengthAwarePaginator;
+    public function listActivities(Rental $rental, int $perPage = 15): LengthAwarePaginator;
 
     public function find(Rental $rental): Rental;
 

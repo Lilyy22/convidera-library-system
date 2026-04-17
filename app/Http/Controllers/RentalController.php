@@ -6,6 +6,7 @@ use App\Contracts\RentalServiceInterface;
 use App\Http\Requests\ExtendRentalRequest;
 use App\Http\Requests\ReturnRentalRequest;
 use App\Http\Requests\StoreRentalRequest;
+use App\Http\Resources\RentalActivityResource;
 use App\Http\Resources\RentalResource;
 use App\Models\Rental;
 use Illuminate\Http\Request;
@@ -44,6 +45,18 @@ class RentalController extends Controller
         );
 
         return RentalResource::collection($rentals);
+    }
+
+    public function activities(Request $request, Rental $rental): AnonymousResourceCollection
+    {
+        $this->authorize('view', $rental);
+        $perPage = (int) $request->query('per_page', 15);
+        $activities = $this->rentalService->listActivities(
+            $rental,
+            max(1, min($perPage, 100))
+        );
+
+        return RentalActivityResource::collection($activities);
     }
 
     public function store(StoreRentalRequest $request): RentalResource

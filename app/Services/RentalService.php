@@ -35,6 +35,13 @@ class RentalService implements RentalServiceInterface
             ->paginate($perPage);
     }
 
+    public function listActivities(Rental $rental, int $perPage = 15): LengthAwarePaginator
+    {
+        return $rental->rentalActivities()
+            ->latest()
+            ->paginate($perPage);
+    }
+
     public function find(Rental $rental): Rental
     {
         return $rental->load(['book', 'user', 'rentalActivities']);

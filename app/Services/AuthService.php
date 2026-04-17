@@ -65,4 +65,26 @@ class AuthService implements AuthServiceInterface
             'token' => $token,
         ];
     }
+
+    public function logout(User $user): void
+    {
+        $currentToken = $user->currentAccessToken();
+
+        if ($currentToken) {
+            $currentToken->delete();
+        }
+    }
+
+    public function changePassword(User $user, array $data): void
+    {
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['Password change failed: current password is incorrect.'],
+            ]);
+        }
+
+        $user->update([
+            'password' => Hash::make($data['new_password']),
+        ]);
+    }
 }

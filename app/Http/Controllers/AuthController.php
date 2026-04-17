@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\AuthServiceInterface;
+use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\LoginUserRequest;
+use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
@@ -29,6 +31,24 @@ class AuthController extends Controller
         return response()->json([
             'user'  => $auth['user'],
             'token' => $auth['token'],
+        ], 200);
+    }
+
+    public function logout(Request $request)
+    {
+        $this->authService->logout($request->user());
+
+        return response()->json([
+            'message' => 'Logout completed successfully.',
+        ], 200);
+    }
+
+    public function changePassword(ChangePasswordRequest $request)
+    {
+        $this->authService->changePassword($request->user(), $request->validated());
+
+        return response()->json([
+            'message' => 'Password change completed successfully.',
         ], 200);
     }
 }
