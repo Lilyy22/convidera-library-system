@@ -12,8 +12,7 @@ class StoreBookRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // make sure the user is auth and has a staff role
-        return $this->user()->hasRole('staff') === true;
+        return true;
     }
 
     /**

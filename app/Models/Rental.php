@@ -3,15 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rental extends Model
 {
-    use HasUuids;
-
-    protected $table = 'rentals';
-    public $incrementing = false;
-
     protected $fillable = [
         'user_id',
         'book_id',
@@ -20,6 +16,8 @@ class Rental extends Model
         'return_date',
         'status',
         'extensions_count',
+        'created_by',
+        'updated_by',
     ];
 
     protected $casts = [
@@ -43,5 +41,15 @@ class Rental extends Model
     public function rentalActivities(): HasMany
     {
         return $this->hasMany(RentalActivity::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

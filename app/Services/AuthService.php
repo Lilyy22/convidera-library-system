@@ -2,27 +2,46 @@
 
 namespace App\Services;
 
+use App\Contracts\AuthServiceInterface;
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
-class AuthService
+class AuthService implements AuthServiceInterface
 {
-    public function register(array $data)
-    {
+    public function register(array $data): array
+    {   
+        $defaultRoleId = Role::where('name', 'user')->value('id');
+
+        if (!$defaultRoleId) {
+            throw ValidationException::withMessages([
+                'role' => ['Default role "user" is not configured.'],
+            ]);
+        }
+
+        $data['role_id'] = $defaultRoleId;
         $data['password'] = Hash::make($data['password']);
-        $user = User::create($data);
+        
+        $user = User::query()->create($data);
+        $user->load('role');
         
         $token = $user->createToken('library-app')->plainTextToken;
 
         return [
-            'user'  => $user->only(['id', 'name', 'email', 'role']),
+            'user'  => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role_id' => $user->role_id,
+                'role_name' => $user->role?->name,
+            ],
             'token' => $token,
         ];
     }
 
-    public function login(array $data)
+    public function login(array $data): array
     {
         if (!Auth::attempt(['email' => $data['email'], 'password' => $data['password']])) {
             throw ValidationException::withMessages([
@@ -30,11 +49,19 @@ class AuthService
             ]);
         }
 
-        $user  = Auth::user();
+        $user = User::query()
+            ->with('role')
+            ->findOrFail(Auth::id());
         $token = $user->createToken('library-app')->plainTextToken;
 
         return [
-            'user'  => $user->only(['id', 'name', 'email', 'role']),
+            'user'  => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role_id' => $user->role_id,
+                'role_name' => $user->role?->name,
+            ],
             'token' => $token,
         ];
     }

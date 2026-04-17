@@ -3,20 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RentalActivity extends Model
 {
-    use HasUuids;
-
-    protected $table = 'rental_activities';
-    public $incrementing = false;
-
     protected $fillable = [
         'rental_id',
         'event_type',
         'event_date',
         'notes',
+        'created_by',
+        'updated_by',
     ];
 
     protected $casts = [

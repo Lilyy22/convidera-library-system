@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,7 +18,8 @@ return new class extends Migration
             $table->foreignId('book_id')->constrained('books')->onDelete('restrict');
 
             $table->date('rent_date')->default(DB::raw('CURRENT_DATE'));
-            $table->date('due_date');
+            $table->date('due_date')
+                  ->check('due_date >= rent_date');
             $table->date('return_date')->nullable();
             $table->string('status')
                   ->default('active')
@@ -29,6 +31,10 @@ return new class extends Migration
             $table->foreignId('created_by')->constrained('users')->onDelete('restrict');
             $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('restrict');
             $table->timestamps();
+
+            $table->index(['user_id', 'status']);
+            $table->index(['book_id', 'status']);
+            $table->index(['status', 'due_date']);
         });
 
     }

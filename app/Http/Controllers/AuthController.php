@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Contracts\AuthServiceInterface;
 use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\LoginUserRequest;
-use App\Services\AuthService;
 
 class AuthController extends Controller
 {
-    public function __construct(AuthService $authService)
-    {
-        $this->authService = $authService;
-    }
+    public function __construct(private AuthServiceInterface $authService) {}
 
     public function register(RegisterUserRequest $request)
     {
@@ -33,6 +29,6 @@ class AuthController extends Controller
         return response()->json([
             'user'  => $auth['user'],
             'token' => $auth['token'],
-        ], 201);
+        ], 200);
     }
 }
