@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Contracts\BookServiceInterface;
+use App\Http\Requests\ListBooksRequest;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Http\Resources\BookResource;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
@@ -15,13 +15,26 @@ class BookController extends Controller
 {
     public function __construct(private BookServiceInterface $bookService) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(ListBooksRequest $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Book::class);
-        $perPage = (int) $request->query('per_page', 15);
+        $validated = $request->validated();
+        $perPage = (int) ($validated['per_page'] ?? 15);
+        $sort = (string) ($validated['sort'] ?? '-created_at');
+        $filters = [
+            'search' => $validated['search'] ?? null,
+            'title' => $validated['title'] ?? null,
+            'author' => $validated['author'] ?? null,
+            'genre' => $validated['genre'] ?? null,
+            'publisher' => $validated['publisher'] ?? null,
+            'publication_year' => $validated['publication_year'] ?? null,
+        ];
+
         $books = $this->bookService->listForUser(
             $request->user(),
-            max(1, min($perPage, 100))
+            max(1, min($perPage, 100)),
+            $filters,
+            $sort
         );
 
         return BookResource::collection($books);

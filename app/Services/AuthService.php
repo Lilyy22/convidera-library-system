@@ -8,6 +8,7 @@ use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthService implements AuthServiceInterface
 {
@@ -70,7 +71,7 @@ class AuthService implements AuthServiceInterface
     {
         $currentToken = $user->currentAccessToken();
 
-        if ($currentToken) {
+        if ($currentToken instanceof PersonalAccessToken) {
             $currentToken->delete();
         }
     }
