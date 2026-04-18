@@ -26,7 +26,7 @@ class StoreRentalRequest extends FormRequest
             'user_id' => 'prohibited',
             'book_id' => 'required|integer|exists:books,id',
             'rent_date' => 'prohibited',
-            'due_date' => 'required|date|after_or_equal:rent_date',
+            'due_date' => 'required|date|after_or_equal:today',
             'return_date' => 'prohibited',
             'status' => 'prohibited',
             'extensions_count' => 'prohibited',
