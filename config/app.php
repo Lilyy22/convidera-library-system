@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Frontend password reset page (SPA)
+    |--------------------------------------------------------------------------
+    |
+    | Used in the password reset email "Reset Password" button URL. Query
+    | parameters token and email are appended. If empty, the API root is used
+    | as a fallback so emails still contain a valid link in development.
+    |
+    */
+
+    'frontend_password_reset_url' => env('FRONTEND_PASSWORD_RESET_URL'),
+
 ];

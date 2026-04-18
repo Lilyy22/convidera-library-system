@@ -12,9 +12,18 @@ Route::middleware('throttle:public-auth')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+Route::middleware('throttle:forgot-password')->group(function (): void {
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+});
+
 Route::middleware(['throttle:api', 'auth:sanctum'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::patch('/change-password', [AuthController::class, 'changePassword']);
+    Route::middleware('throttle:email-verification')->group(function (): void {
+        Route::post('/email-verification/send', [AuthController::class, 'resendVerificationCode']);
+        Route::post('/email-verification/verify', [AuthController::class, 'verifyEmailCode']);
+    });
 
     Route::apiResource('books', BookController::class);
 

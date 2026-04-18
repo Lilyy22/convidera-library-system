@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Contracts\AuthServiceInterface;
+use App\Events\UserRegistered;
 use App\Models\User;
 use App\Models\Role;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -27,6 +29,7 @@ class AuthService implements AuthServiceInterface
         
         $user = User::query()->create($data);
         $user->load('role');
+        UserRegistered::dispatch($user);
         
         $token = $user->createToken('library-app')->plainTextToken;
 
@@ -87,5 +90,31 @@ class AuthService implements AuthServiceInterface
         $user->update([
             'password' => Hash::make($data['new_password']),
         ]);
+    }
+
+    public function sendPasswordResetLink(string $email): void
+    {
+        Password::broker()->sendResetLink(['email' => $email]);
+    }
+
+    public function resetPassword(array $data): void
+    {
+        $status = Password::reset(
+            [
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'password_confirmation' => $data['password_confirmation'],
+                'token' => $data['token'],
+            ],
+            function (User $user, string $password): void {
+                $user->forceFill(['password' => $password])->save();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages([
+                'email' => [__($status)],
+            ]);
+        }
     }
 }

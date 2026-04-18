@@ -25,7 +25,8 @@ class RegisterUserRequest extends FormRequest
         return [
             'name'=>'required|string|max:255',
             'email'=>'required|email|unique:users',
-            'password'=>'required|string|min:8|max:100'
+            'password'=>'required|string|min:8|max:100',
+            'email_verified_at'=>'prohibited',
         ];
     }
 }
